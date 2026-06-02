@@ -1,0 +1,33 @@
+# fluentbit_ros_bridge - telemetry contract for rzv_demo_dexhand
+#
+# Tracks the YOLOX hand-detection stage inside hand_landmark_estimation.
+# Landmark timing entries from the same DiagnosticStatus message are
+# intentionally omitted.
+#
+# Source topic: /hand_landmark_estimation/inference_timing
+# Type:         diagnostic_msgs/msg/DiagnosticStatus
+# Layout from rzv_pose_estimation/hand_landmark_estimation:
+#   values[0].key = "Detection Pre (ms)",   value = stringified float
+#   values[1].key = "Detection Infer (ms)", value = stringified float
+#   values[2].key = "Detection Post (ms)",  value = stringified float
+#
+# DiagnosticStatus stores numeric telemetry as strings, but the bridge's
+# `mean` mode parses numeric strings via std::stod, so these timings are
+# averaged over each window.
+
+sinks:
+  - name: dexhand_hand_yolox_detection
+    path: /var/log/r365/dexhand_hand_yolox_detection.jsonl
+    rotate_mb: 10
+    topics:
+      - topic: /hand_landmark_estimation/inference_timing
+        type: diagnostic_msgs/msg/DiagnosticStatus
+        qos: { reliability: best_effort, depth: 10 }
+        rate_limit: { mode: mean, hz: 0.1 }
+        fields:
+          preprocess_time_per_frame:  values[0].value
+          inference_time_per_frame:   values[1].value
+          postprocess_time_per_frame: values[2].value
+        constants:
+          source: rzv_demo_dexhand
+          stage:  hand_yolox_detection
