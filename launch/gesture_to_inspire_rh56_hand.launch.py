@@ -48,8 +48,8 @@ def launch_setup(context, *args, **kwargs):
     serial_port_value = LaunchConfiguration("serial_port")
 
     # Define package directories
-    rzv_demo_dexhand_dir = get_package_share_directory("rzv_demo_dexhand")
-    hand_config_path = os.path.join(rzv_demo_dexhand_dir, "config/hand/inspire_rh56.yaml")
+    renesas_demo_dexhand_dir = get_package_share_directory("renesas_demo_dexhand")
+    hand_config_path = os.path.join(renesas_demo_dexhand_dir, "config/hand/inspire_rh56.yaml")
 
     # Accumulate all nodes/nodes to return
     nodes = []

@@ -1,4 +1,4 @@
-# fluentbit_ros_bridge - telemetry contract for rzv_demo_dexhand
+# fluentbit_ros_bridge - telemetry contract for renesas_demo_dexhand
 #
 # Tracks the YOLOX hand-detection stage inside hand_landmark_estimation.
 # Landmark timing entries from the same DiagnosticStatus message are
@@ -29,5 +29,5 @@ sinks:
           inference_time_per_frame:   values[1].value
           postprocess_time_per_frame: values[2].value
         constants:
-          source: rzv_demo_dexhand
+          source: renesas_demo_dexhand
           stage:  hand_yolox_detection
