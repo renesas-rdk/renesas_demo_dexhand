@@ -1,23 +1,33 @@
-# RZ/V Demo DexHand
+# Renesas Demo DexHand
 
-This package provides launch files and configurations for demonstrating dexterous hand control on Renesas RZ/V platforms. It integrates vision-based pose estimation with both virtual and physical hand control.
+This package provides launch files and configurations for demonstrating dexterous hand control on Renesas platforms. It integrates vision-based pose estimation with both virtual and physical hand control.
+
+The package supports two Renesas targets, selected at build time by the
+`PRODUCT` variable (environment or `-DPRODUCT=...`): **V2H** (RZ/V2H, DRP-AI
+hand landmark estimation) and **V4H** (R-Car V4H, `rcar_pose_estimation`
+YOLOX + MediaPipe cascade). CMake fails with an error if `PRODUCT` is unset,
+and only the demo launch files matching the selected platform are installed.
 
 ## Overview
 
-The RZ/V Demo DexHand package enables:
+The Renesas Demo DexHand package enables:
 - Hand landmark estimation and interpretation
 - Simultaneous control of virtual and physical dexterous hands
 - Support visualization through Foxglove Studio
 
-## RZ/V ROS2 Package Dependencies
+## ROS2 Package Dependencies
 
 ### Base Packages
 | Package Name | Description |
 |---------------|-------------|
 | `arm_hand_control` | Core control logic for the dexterous hand. |
 | `foxglove_keypoint_publisher` | Publishes keypoints for visualization in Foxglove Studio. |
-| `ros_gst_image_bridge` | Encodes the camera feed with overlays for R365 WHIP streaming and compressed video publishing. |
-| `rzv_demo_dexhand` | Main demo package integrating DexHand functionalities on RZ/V platform. |
+| `ros_gst_image_bridge` | Encodes the camera feed with overlays for R365 WHIP streaming and compressed video publishing. **V2H only.** |
+| `renesas_demo_dexhand` | Main demo package integrating DexHand functionalities on RZ/V2H and R-Car V4H. |
+
+The platform-specific rows below are declared in `package.xml` with
+`condition="$PRODUCT == '...'"`, so rosdep resolution also follows the
+selected platform.
 
 ### Model Zoo
 
@@ -40,9 +50,10 @@ The RZ/V Demo DexHand package enables:
 | `rzv_hrnetv2` | HRNetV2-based pose detection models optimized for RZ/V with DRP-AI support. |
 
 #### Application
-| Package Name | Description |
-|---------------|-------------|
-| `rzv_pose_estimation` | Pose estimation capabilities for RZ/V platforms. |
+| Package Name | Description | Platform |
+|---------------|-------------|----------|
+| `rzv_pose_estimation` | Hand landmark estimation for RZ/V platforms (DRP-AI). | V2H |
+| `rcar_pose_estimation` | YOLOX + MediaPipe cascade pose estimation for R-Car V4H (DSP). | V4H |
 
 ### Inspire RH56 Hand Packages
 
@@ -77,7 +88,19 @@ The RZ/V Demo DexHand package enables:
 ## Quick Setup Guide
 ### Build the dexhand demo application
 
-Install the packages listed in [RZ/V ROS2 Package Dependencies](#rzv-ros2-package-dependencies) and refer to the **ROS2 Application Development/Cross-build the ROS2 Application** in the **RZ/V2H Robotic Development Kit User Manual** documentation to build and compile and deploy them.
+Install the packages listed in [ROS2 Package Dependencies](#ros2-package-dependencies) and refer to the **ROS2 Application Development/Cross-build the ROS2 Application** in the **RZ/V2H Robotic Development Kit User Manual** documentation to build and compile and deploy them.
+
+The `PRODUCT` variable is exported by default in the cross-compilation
+environment, so `cross-colcon-build` does not require `-DPRODUCT=...` on the
+command line:
+
+```bash
+cross-colcon-build --packages-up-to renesas_demo_dexhand
+```
+
+Because the installed launch-file set depends on `PRODUCT`, remove the previous
+`build/` and `install/` trees for this package when switching platforms —
+colcon does not prune files an earlier build installed.
 
 Additionally, **native builds using `colcon`** are still supported.
 
@@ -115,35 +138,40 @@ Connect the USB camera to the RZ/V2H RDK board.
 For detailed instructions, refer to the corresponding hand_bringup package for each hand type.
 ### Run the Demo
 
+On a V4H board the installed demo launch files carry the `_rcar` suffix — use
+`demo_inspire_rh56_hand_rcar.launch.py` in place of
+`demo_inspire_rh56_hand.launch.py`, and so on. The launch arguments are the
+same on both platforms.
+
 To launch the virtual hands demo:
 
 ```bash
 # For Inspire RH56 hand
-ros2 launch rzv_demo_dexhand demo_inspire_rh56_hand.launch.py use_mock_hardware:=true
+ros2 launch renesas_demo_dexhand demo_inspire_rh56_hand.launch.py use_mock_hardware:=true
 
 # For Inspire RH56E2 hand
-ros2 launch rzv_demo_dexhand demo_inspire_rh56e2_hand.launch.py use_mock_hardware:=true
+ros2 launch renesas_demo_dexhand demo_inspire_rh56e2_hand.launch.py use_mock_hardware:=true
 
 # For Ruiyan RH2 hand
-ros2 launch rzv_demo_dexhand demo_ruiyan_rh2_hand.launch.py use_mock_hardware:=true
+ros2 launch renesas_demo_dexhand demo_ruiyan_rh2_hand.launch.py use_mock_hardware:=true
 ```
 
 To launch the physical Inspire RH56 hand control demo:
 
 ```bash
-ros2 launch rzv_demo_dexhand demo_inspire_rh56_hand.launch.py use_mock_hardware:=false video_device:=/dev/video0 serial_port:=/dev/ttyUSB0
+ros2 launch renesas_demo_dexhand demo_inspire_rh56_hand.launch.py use_mock_hardware:=false video_device:=/dev/video0 serial_port:=/dev/ttyUSB0
 ```
 
 To launch the physical Inspire RH56E2 hand control demo:
 
 ```bash
-ros2 launch rzv_demo_dexhand demo_inspire_rh56e2_hand.launch.py use_mock_hardware:=false video_device:=/dev/video0 serial_port:=/dev/ttyUSB0
+ros2 launch renesas_demo_dexhand demo_inspire_rh56e2_hand.launch.py use_mock_hardware:=false video_device:=/dev/video0 serial_port:=/dev/ttyUSB0
 ```
 
 To launch the physical Inspire RH56E2 hand control demo with R365 streaming:
 
 ```bash
-ros2 launch rzv_demo_dexhand demo_inspire_rh56e2_hand_r365.launch.py use_mock_hardware:=false video_device:=/dev/video0 serial_port:=/dev/ttyUSB0
+ros2 launch renesas_demo_dexhand demo_inspire_rh56e2_hand_r365.launch.py use_mock_hardware:=false video_device:=/dev/video0 serial_port:=/dev/ttyUSB0
 ```
 
 Set `enable_whip:=false` to disable the WHIP uplink while still publishing `/hand_camera/compressed_video`.
@@ -151,7 +179,7 @@ Set `enable_whip:=false` to disable the WHIP uplink while still publishing `/han
 To launch the physical RuiYan RH2 hand control demo:
 
 ```bash
-ros2 launch rzv_demo_dexhand demo_ruiyan_rh2_hand.launch.py use_mock_hardware:=false video_device:=/dev/video0 can_interface:=can2
+ros2 launch renesas_demo_dexhand demo_ruiyan_rh2_hand.launch.py use_mock_hardware:=false video_device:=/dev/video0 can_interface:=can2
 ```
 
 ### Demo operation
@@ -180,15 +208,35 @@ Based on your hand gesture shown in front of the camera, the dexterous hand will
 The R365 launch file remaps hand landmark inference timing to `/hand_landmark_estimation/inference_timing`. The Fluent Bit ROS bridge configuration is installed at:
 
 ```bash
-install/rzv_demo_dexhand/share/rzv_demo_dexhand/config/fluentbit_ros_bridge.yaml
+install/renesas_demo_dexhand/share/renesas_demo_dexhand/config/fluentbit_ros_bridge.yaml
 ```
 
-It publishes the first three timing values from `/hand_landmark_estimation/inference_timing` to `/var/log/r365/dexhand_hand_yolox_detection.jsonl` with `source=rzv_demo_dexhand` and `stage=hand_yolox_detection`.
+It publishes the first three timing values from `/hand_landmark_estimation/inference_timing` to `/var/log/r365/dexhand_hand_yolox_detection.jsonl` with `source=renesas_demo_dexhand` and `stage=hand_yolox_detection`.
 
 When `whip_endpoint` is empty, the launch file reads `/etc/r365-streaming/streaming.env` and generates a local proxy endpoint from `DEVICE_UUID`, `WHIP_PROXY_PORT`, and `channel_id`. Start `r365-whip-stunnel.service` before launching when using the generated endpoint.
 
 ## Launch Files
- 
+
+| Launch file | Platform | Purpose |
+|---|---|---|
+| `demo_inspire_rh56_hand.launch.py` | V2H | Camera + `rzv_pose_estimation` hand landmark estimation driving an Inspire RH56 hand. |
+| `demo_inspire_rh56_hand_rcar.launch.py` | V4H | Same demo with the perception node swapped to `rcar_pose_estimation` (`yolox_mediapipe_pose_estimation`). |
+| `demo_inspire_rh56e2_hand.launch.py` | V2H | As above, for the Inspire RH56E2 hand. |
+| `demo_inspire_rh56e2_hand_rcar.launch.py` | V4H | As above, for the Inspire RH56E2 hand. |
+| `demo_inspire_rh56e2_hand_r365.launch.py` | V2H | Inspire RH56E2 demo with R365 WHIP streaming and telemetry. |
+| `demo_ruiyan_rh2_hand.launch.py` | V2H | As above, for the Ruiyan RH2 hand. |
+| `demo_ruiyan_rh2_hand_rcar.launch.py` | V4H | As above, for the Ruiyan RH2 hand. |
+| `gesture_to_inspire_rh56_hand.launch.py` | both | Replays pre-defined gestures to the hand; no perception, so identical on both platforms. |
+| `gesture_to_inspire_rh56e2_hand.launch.py` | both | As above, for the Inspire RH56E2 hand. |
+| `gesture_to_ruiyan_rh2_hand.launch.py` | both | As above, for the Ruiyan RH2 hand. |
+
+Only the demo launch files matching the build-time `PRODUCT` are installed, so
+on a V4H board the `demo_*` files are the `_rcar` ones. The two variants of a
+demo differ only in the camera pixel format, the perception node and its
+parameters, and the topic namespace that node publishes under
+(`/hand_landmark_estimation/*` on V2H, `/pose_estimation/*` on V4H); the
+hand-control and visualization halves are identical.
+
 ### demo_inspire_rh56_hand.launch.py
  
 This launch file extends the virtual hand demo to also control a physical Inspire RH56 dexterous hand:
@@ -294,7 +342,7 @@ For the best visualization experience, a preset panel layout is provided:
 2. Connect to the Foxglove Bridge websocket (typically `ws://localhost:8765`)
 3. Click on "Layouts" in the top menu
 4. Select "Import layout from file"
-5. Navigate to the `config/foxglove/demo_dexhand.json` file in the rzv_demo_dexhand package
+5. Navigate to the `config/foxglove/demo_dexhand.json` file in the renesas_demo_dexhand package
 6. Click "Open" to load the preset layout
 
 For the R365 launch, import `config/foxglove/demo_dexhand_r365.json` instead. It uses `/hand_camera/compressed_video` for the camera panel.

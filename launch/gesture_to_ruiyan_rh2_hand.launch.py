@@ -48,8 +48,8 @@ def launch_setup(context, *args, **kwargs):
     can_interface_value = LaunchConfiguration("can_interface").perform(context)
 
     # Define package directories
-    rzv_demo_dexhand_dir = get_package_share_directory("rzv_demo_dexhand")
-    hand_config_path = os.path.join(rzv_demo_dexhand_dir, "config/hand/ruiyan_rh2.yaml")
+    renesas_demo_dexhand_dir = get_package_share_directory("renesas_demo_dexhand")
+    hand_config_path = os.path.join(renesas_demo_dexhand_dir, "config/hand/ruiyan_rh2.yaml")
 
     # Accumulate all nodes/nodes to return
     nodes = []

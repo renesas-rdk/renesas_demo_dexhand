@@ -1,19 +1,22 @@
 <?xml version="1.0"?>
 <?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
 <package format="3">
-  <name>rzv_demo_dexhand</name>
-  <version>1.1.0</version>
-  <description>Collection of launch files for RZ/V platform dexterous hand demo</description>
+  <name>renesas_demo_dexhand</name>
+  <version>1.2.0</version>
+  <description>Collection of launch files for Renesas platform dexterous hand demo</description>
   <maintainer email="baoan.du.xj@renesas.com">Baoan Du</maintainer>
   <license>Apache License 2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <!-- Vision and perception -->
-  <exec_depend>rzv_pose_estimation</exec_depend>
+  <exec_depend condition="$PRODUCT == 'V2H'">rzv_pose_estimation</exec_depend>
+  <exec_depend condition="$PRODUCT == 'V4H'">rcar_pose_estimation</exec_depend>
   <exec_depend>v4l2_camera</exec_depend>
   <exec_depend>foxglove_keypoint_publisher</exec_depend>
-  <exec_depend>ros_gst_image_bridge</exec_depend>
+
+  <!-- H.264 streaming, used by the R365 launch file (V2H only) -->
+  <exec_depend condition="$PRODUCT == 'V2H'">ros_gst_image_bridge</exec_depend>
 
   <!-- Hand control and visualization -->
   <exec_depend>arm_hand_control</exec_depend>
