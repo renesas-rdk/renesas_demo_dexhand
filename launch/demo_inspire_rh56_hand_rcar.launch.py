@@ -24,6 +24,7 @@ from launch.actions import (
     IncludeLaunchDescription,
     DeclareLaunchArgument,
     OpaqueFunction,
+    SetEnvironmentVariable,
 )
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
@@ -71,6 +72,9 @@ def launch_setup(context, *args, **kwargs):
 
     # Accumulate all nodes/nodes to return
     nodes = []
+    # Limit TVM to one thread. On R-Car V4H, inference runs on the accelerator,
+    # and each additional TVM worker thread busy-waits on a CPU core.
+    nodes.append(SetEnvironmentVariable("TVM_NUM_THREADS", "1"))
 
     # 1. Robot bringup launch file
     inspire_rh56_hand_bringup_pkg = get_package_share_directory(
