@@ -46,7 +46,6 @@ selected platform.
 | Package Name | Description |
 |---------------|-------------|
 | `rzv_mediapipe` | MediaPipe-based pose detection models optimized for RZ/V with DRP-AI support. |
-| `rzv_rtmpose` | RTMPose-based pose detection models optimized for RZ/V with DRP-AI support. |
 | `rzv_hrnetv2` | HRNetV2-based pose detection models optimized for RZ/V with DRP-AI support. |
 
 #### Application
@@ -188,7 +187,7 @@ Based on your hand gesture shown in front of the camera, the dexterous hand will
 
 ### Launch Arguments
 - `video_device`: Specify the camera device (default: `/dev/video0`)
-- `landmark_model_type`: Type of hand landmark model to use (default: `mediapipe_hand_landmark`, others: `rtmpose_hand`, `hrnetv2_hand_landmark`)
+- `landmark_model_type`: Type of hand landmark model to use (default: `mediapipe_hand_landmark`, others: `hrnetv2_hand_landmark`)
 - `serial_port`: Serial port for the physical Inspire RH56 DexHand (default: `/dev/ttyUSB0`)
 - `can_interface`: CAN interface for the physical RuiYan RH2 DexHand (default: `can2`)
 - `hand_speed`: Target motor speed for all joints, 0-1000 (default: `1000`)
