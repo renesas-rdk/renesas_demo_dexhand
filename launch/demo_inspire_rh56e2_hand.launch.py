@@ -22,7 +22,6 @@ from launch import LaunchDescription
 from launch_ros.actions import Node
 from launch.actions import (
     IncludeLaunchDescription,
-    SetEnvironmentVariable,
     DeclareLaunchArgument,
     OpaqueFunction,
 )
@@ -73,10 +72,6 @@ def launch_setup(context, *args, **kwargs):
 
     # Accumulate all nodes/nodes to return
     nodes = []
-
-    # Set TVM_NUM_THREADS environment variable for hand landmark estimation performance
-    set_tvm_threads = SetEnvironmentVariable("TVM_NUM_THREADS", "2")
-    nodes.append(set_tvm_threads)
 
     # 1. Robot bringup launch file
     inspire_rh56e2_hand_bringup_pkg = get_package_share_directory(
