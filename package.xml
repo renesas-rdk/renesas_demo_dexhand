@@ -37,6 +37,8 @@
 
   <!-- Visualization bridge -->
   <exec_depend>foxglove_bridge</exec_depend>
+  <!-- JPEG copy of the camera image (/image_raw/compressed) for the Foxglove image panel -->
+  <exec_depend>compressed_image_transport</exec_depend>
 
   <!-- Launch infrastructure -->
   <exec_depend>launch</exec_depend>
