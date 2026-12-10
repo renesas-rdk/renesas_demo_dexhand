@@ -222,7 +222,6 @@ def launch_setup(context, *args, **kwargs):
         output="screen",
         parameters=[
             {"config_file": hand_config_path},
-            {"curl_smooth_factor": 0.8},
         ],
         remappings=[
             ("/hand_landmarks", "/pose_estimation/hand_landmarks"),
