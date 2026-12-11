@@ -249,8 +249,12 @@ def launch_setup(context, *args, **kwargs):
                     "confidence_threshold": 0.8,
                     "landmark_model_type": landmark_model_type,
                     "smoothing_enabled": True,
-                    "smoothing_factor": 0.5,
+                    "smoothing_factor": 0.3,
                     "bbox_expansion_scale": 1.5,
+                    # Drop results where the landmark model did not recognise a hand, and
+                    # follow the hand with a tight, rotation-aligned crop between detections.
+                    "landmark_confidence_threshold": 0.5,
+                    "roi_tracking_enabled": True,
                     "bbox_size_threshold": 32,
                     "palm_size_threshold": 48.0, # px (wrist->MCP); below this a hand is treated as background.
                     "processing_queue_size": 1,
