@@ -130,10 +130,10 @@ def launch_setup(context, *args, **kwargs):
                 "presence_threshold": 0.5,
                 "mediapipe_queue_depth": 8,
                 "smoothing_enabled": True,
-                "smoothing_factor": 0.6,
+                "smoothing_factor": 0.3,
                 # Follow the hand with a tight, rotation-aligned landmark crop and run
                 # YOLOX only when the hand is lost (helps with tilted or close hands).
-                "roi_tracking_enabled": False,
+                "roi_tracking_enabled": True,
                 "bbox_expansion_scale": 1.5,
             }
         ],
