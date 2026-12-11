@@ -127,9 +127,13 @@ def launch_setup(context, *args, **kwargs):
                 "confidence_threshold": 0.8,
                 "landmark_model_type": landmark_model_type,
                 "smoothing_enabled": True,
-                "smoothing_factor": 0.6,
+                "smoothing_factor": 0.3,
                 "bbox_expansion_scale": 1.5,
                 "bbox_size_threshold": 32,
+                # Drop results the landmark model itself does not recognise as a hand, and
+                # follow the hand with a tight, rotation-aligned crop between detections.
+                "landmark_confidence_threshold": 0.5,
+                "roi_tracking_enabled": True,
             }
         ],
         remappings=[
@@ -218,7 +222,6 @@ def launch_setup(context, *args, **kwargs):
         output="screen",
         parameters=[
             {"config_file": hand_config_path},
-            {"curl_smooth_factor": 0.8},
         ],
         remappings=[
             ("/hand_landmarks", "/hand_landmark_estimation/hand_landmarks"),

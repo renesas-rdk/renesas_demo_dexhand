@@ -45,7 +45,7 @@
         "poseEstimateThetaDeviation": 0.26179939
       },
       "imageMode": {
-        "imageTopic": "/image_raw",
+        "imageTopic": "/image_raw/compressed",
         "annotations": {
           "/hand_landmark_estimation/landmarks_visualization": {
             "visible": true
